@@ -28,6 +28,7 @@ ipv6 route
 interface *
     description
     ip vrf forwarding
+    ip address
     ipv6 address
     mtu
     lldp-agent

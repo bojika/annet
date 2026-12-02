@@ -23,8 +23,10 @@ def diff(
         if op in {Op.ADDED, Op.REMOVED}:
             vpn_changed |= is_vpn_cmd(cmd)
     if vpn_changed:
+        # Re-apply only IPs that stay in desired config. If an address is removed
+        # from new, keep it in old so the second diff still emits "no ip ...".
         for cmd in list(old.keys()):
-            if is_ip_cmd(cmd) and not is_vpn_cmd(cmd):
+            if is_ip_cmd(cmd) and not is_vpn_cmd(cmd) and cmd in new:
                 del old[cmd]
         ret = common.default_diff(old, new, diff_pre, _pops)
     return ret
@@ -72,7 +74,7 @@ def _is_allowed_on_channel(cmd_line: str) -> bool:
 
 
 def is_vpn_cmd(cmd: str) -> bool:
-    return cmd.startswith("vrf member")
+    return cmd.startswith("ip vrf forwarding")
 
 
 def is_ip_cmd(cmd: str) -> bool:
@@ -86,6 +88,19 @@ def mtu(rule: dict[str, Any], key: tuple[str, ...], diff: common.DiffDict, **kwa
     if diff[Op.REMOVED]:
         yield (False, "no mtu", None)
     elif diff[Op.ADDED]:
+        yield from common.default(rule, key, diff, **kwargs)
+
+
+def ldp(rule: dict[str, Any], key: tuple[str, ...], diff: common.DiffDict, **kwargs: Any) -> common.LogicResult:
+    """
+    Remove enable-ldp via disable-ldp
+    """
+    if diff[Op.REMOVED]:
+        if "ipv4" in diff[Op.REMOVED][0]["row"]:
+            yield (False, "disable-ldp ipv4", None)
+        elif "ipv6" in diff[Op.REMOVED][0]["row"]:
+            yield (False, "disable-ldp ipv6", None)
+    else:
         yield from common.default(rule, key, diff, **kwargs)
 
 

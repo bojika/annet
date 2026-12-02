@@ -52,14 +52,20 @@ ip dhcp relay address *
 ipv6 dhcp relay address *
 ip route ~
 ipv6 route ~
+interface */(po|irb)\d+$/
+    ip vrf forwarding *        %diff_logic=annet.rulebook.b4com.iface.diff
+    ip address *               %diff_logic=annet.rulebook.b4com.iface.diff
+    ipv6 address *             %diff_logic=annet.rulebook.b4com.iface.diff
+    ipv6 nd *                  %diff_logic=annet.rulebook.b4com.iface.diff
 interface */vlan1\.[0-9\/]+$/    %diff_logic=annet.rulebook.b4com.iface.diff
     description
-    ip vrf forwarding *
-    ip address *
+    ip vrf forwarding *        %diff_logic=annet.rulebook.b4com.iface.diff
+    ip address *               %diff_logic=annet.rulebook.b4com.iface.diff
     ip dhcp
-    ipv6 address *
-    ipv6 nd *
+    ipv6 address *             %diff_logic=annet.rulebook.b4com.iface.diff
+    ipv6 nd *                  %diff_logic=annet.rulebook.b4com.iface.diff
     ipv6 dhcp relay *
+    enable-ldp *               %logic=annet.rulebook.b4com.iface.ldp
     mtu
     sflow *                       %logic=annet.rulebook.b4com.iface.sflow
     shutdown
@@ -69,12 +75,13 @@ interface */vlan1\.[0-9\/]+$/    %diff_logic=annet.rulebook.b4com.iface.diff
         !exit
 interface */(ce|xe|po|eth(-0-)?)[0-9\/]+$/     %logic=annet.rulebook.common.permanent %diff_logic=annet.rulebook.b4com.iface.diff
     description
-    ip vrf forwarding *
-    ip address *
+    ip vrf forwarding *        %diff_logic=annet.rulebook.b4com.iface.diff
+    ip address *               %diff_logic=annet.rulebook.b4com.iface.diff
     ip dhcp
-    ipv6 address *
-    ipv6 nd *
+    ipv6 address *             %diff_logic=annet.rulebook.b4com.iface.diff
+    ipv6 nd *                  %diff_logic=annet.rulebook.b4com.iface.diff
     ipv6 dhcp relay *
+    enable-ldp *               %logic=annet.rulebook.b4com.iface.ldp
     mtu
     sflow *                       %logic=annet.rulebook.b4com.iface.sflow
     shutdown
@@ -95,3 +102,5 @@ router bgp *
 line ~
     exec-timeout
     ~                             %global
+no ~ %global
+~ %global
